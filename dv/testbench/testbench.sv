@@ -11,6 +11,9 @@ module top;
   //instantiate digital_top? (for system-level only)
   
   //instantiate adc
+  i2c_slave dut(.SDA(dut_if.sdata), .SCL(dut_if.sclk), .rst_n(dut_if.reset_n),
+            .address(7'h01),
+            .reg_addr(), .reg_wr_data(), .wr1rd0(), .reg_rd_data(), .reg_req());
   
   initial begin
     $dumpfile("dump.vcd"); $dumpvars;

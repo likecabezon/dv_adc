@@ -1,24 +1,17 @@
 `ifndef _DUT_IF
 `define _DUT_IF
 
-interface dut_if();
-  logic reset_n;	//chip reset
+interface dut_if #(parameter nlevels = 8);
+  //Entradas analogicas
+  real                v_in;
+  real                v_ref;
+  // Entradas digitales
+  logic               enable;
+  logic               rst_n;
+  // Salidas digitales
+  logic               data_ready;
+  logic[nlevels-1:0]  adc_q;
   
-  //following signals are for system-level verification. You can delete them for block-level
-  tri1 sclk;
-  tri1 sdata;   //be aware with inout signals. It is an opendrain that must be driven by someone continiuously
-  
-  //internal variables to manage inout signals
-  logic sda_drive;			//I2C interface. data
-  logic scl_drive;			//I2C interface. clock
-      
-  logic sda_val;
-  logic scl_val;
-  
-  //glue logic
-  assign sdata = sda_drive ? sda_val : 'z;
-  assign sclk = scl_drive ? scl_val : 'z;
-
 endinterface
 
 `endif // _DUT_IF
