@@ -6,6 +6,7 @@ interface dut_if #(parameter nlevels = 8);
   real                v_in;
   real                v_ref;
   // Entradas digitales
+  logic               clk;
   logic               enable;
   logic               rst_n;
   // Salidas digitales
