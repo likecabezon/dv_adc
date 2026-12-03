@@ -5,7 +5,7 @@ class environment extends uvm_env;
   
   i2c_agent i2c_agt;
   //other agents
-
+  
   virtual dut_if dut_vif;
   
   function new(string name, uvm_component parent);

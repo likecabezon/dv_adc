@@ -1,5 +1,5 @@
 `ifndef _DUT_IF
-`define _DUT_IF
+`define _DUT_IF  
 
 interface dut_if #(parameter nlevels = 8);
   //Entradas analogicas
