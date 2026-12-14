@@ -14,7 +14,7 @@
 class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   `uvm_component_utils(ADC_DRIVER)
 
-  virtual dut_if vif;
+  virtual dut_if #(NLEVELS) vif;
 
   // Clock cycles each transaction is held on the inputs.
   // With +ADC_DELAY the model needs nlevels extra cycles to convert,
@@ -30,9 +30,13 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   //---------------------------------------
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    if (!uvm_config_db#(virtual dut_if)::get(this, "", "vif", vif))
+    if (!uvm_config_db#(virtual dut_if #(NLEVELS))::get(this, "", "vif", vif))
       `uvm_fatal("NO_VIF", {"virtual interface must be set for: ", get_full_name(), ".vif"})
     void'(uvm_config_db#(int unsigned)::get(this, "", "hold_cycles", hold_cycles));
+    // With +ADC_DELAY the model starts a conversion every nlevels+1 cycles:
+    // hold each value at least that long so every transaction gets converted
+    if ($test$plusargs("ADC_DELAY") && hold_cycles < NLEVELS + 1)
+      hold_cycles = NLEVELS + 1;
   endfunction : build_phase
 
   //---------------------------------------

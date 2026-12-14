@@ -1,7 +1,7 @@
 `include "base_test.sv"
 
-`include "seq_i2c.sv"
+`include "ADC_SEQ_EN.sv"
 
 `include "test_dummy.sv"
-
-
+`include "TEST_Principal.sv"
+`include "test_fuera_rango.sv"

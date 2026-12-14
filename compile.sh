@@ -12,6 +12,7 @@
 #    -s: seed number or "random". It is random by default
 #    -c: coverage
 #    -r: regression
+#    -a: ADC conversion delay (+ADC_DELAY)
 #    others: testcase name
 #
 # Examples:
@@ -79,9 +80,9 @@ END
 
 #build the compilation command
 command="xrun  "
-command+="dv/testbench/testbench.sv rtl/digital_top.sv -f rtl/dut.f -sv -sysv "
+command+="dv/testbench/testbench.sv rtl/digital_top.sv -f rtl/dut.f -sv -sysv -top top "
 command+="-64bit -dynamic -turbo  "
-command+="-incdir . -incdir ./dv/testbench/ -incdir ./dv/testbench/tests/ -incdir ./dv/testbench/agents/i2c_agent/ -incdir ./dv/testbench/agents/clock_agent/ -incdir ./dv/testbench/models/ -incdir ./rtl/ "
+command+="-incdir . -incdir ./dv/testbench/ -incdir ./dv/testbench/tests/ -incdir ./dv/testbench/agents/i2c_agent/ -incdir ./dv/testbench/agents/adc_agent/ -incdir ./dv/testbench/agents/clock_agent/ -incdir ./dv/testbench/models/ -incdir ./rtl/ "
 command+="+overwrite -access +rw  "
 command+="-run  "
 command+="-stats -status  -licqueue "
@@ -93,7 +94,7 @@ show_result=1
 provided_seed=0
 coverage=0
 seed=" random "
-while getopts dcrs:h option; do
+while getopts dcras:h option; do
     [ $debug -eq 1 ] && echo "$option err $OPTERR"
     case $option in
         d) # delete/clean
@@ -120,6 +121,10 @@ while getopts dcrs:h option; do
             provided_seed=1
             seed=${OPTARG}
             echo "seed $seed"
+            ;;
+        a) # ADC conversion delay
+            command+=" +ADC_DELAY "
+            command_regr_ini+=" +ADC_DELAY "
             ;;
         h) # help
             [ $debug -eq 1 ] && echo "option h"
