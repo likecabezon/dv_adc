@@ -14,7 +14,7 @@ class adc_basic_tr extends uvm_sequence_item;
   real      v_in;             // tensión de entrada en V (se calcula en post_randomize)
   real      v_ref = VREF;     // tensión de referencia (fija, 5 V)
 
-  //--- Observación: lo rellena el monitor ---
+  //lo rellena el monitor ---
   logic [NLEVELS-1:0] code;         // valor de adc_q
   logic               data_ready;   // valor de data_ready al muestrear
   bit                 estable;      // 1 si v_in no cambió durante la conversión (el scoreboard sólo compara éstas)

@@ -8,33 +8,25 @@ import adc_params_pkg::*;
 `include "adc_dms_model.sv"
 `include "lib_test.sv"
 
-//-------------------------------------------------------------------------
-// top
 //  Verificación a nivel de bloque (block-level) del ADC.
 //  DUT: adc_dms_model, conectado al testbench a través de dut_if.
-//-------------------------------------------------------------------------
 module top;
 
   dut_if #(.nlevels(NLEVELS)) dut_if();
 
-  //---------------------------------------
+
   // Reloj: periodo 2 ns (especificación)
-  //---------------------------------------
   initial dut_if.clk = 1'b0;
   always #1ns dut_if.clk = ~dut_if.clk;
 
-  //---------------------------------------
   // Reset activo a nivel bajo: 5 ciclos
-  //---------------------------------------
   initial begin
     dut_if.rst_n = 1'b0;
     repeat (5) @(posedge dut_if.clk);
     dut_if.rst_n <= 1'b1;
   end
 
-  //---------------------------------------
   // DUT
-  //---------------------------------------
   adc_dms_model #(.nlevels(NLEVELS)) DUT (
     .clk       (dut_if.clk),
     .rst_n     (dut_if.rst_n),
@@ -45,9 +37,7 @@ module top;
     .adc_q     (dut_if.adc_q)
   );
 
-  //---------------------------------------
   // Formas de onda, interfaz a la database y arranque de UVM
-  //---------------------------------------
   initial begin
     $dumpfile("dump.vcd");
     $dumpvars;

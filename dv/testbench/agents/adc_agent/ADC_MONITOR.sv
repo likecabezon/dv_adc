@@ -55,9 +55,7 @@ class ADC_MONITOR extends uvm_monitor;
     max_sin_ready = lat + 3;
   endfunction : build_phase
 
-  //---------------------------------------
   // run phase
-  //---------------------------------------
   task run_phase(uvm_phase phase);
     fork
       monitorizar();

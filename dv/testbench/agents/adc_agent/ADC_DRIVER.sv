@@ -3,14 +3,12 @@
 
 `include "transaction_ADC.sv"
 
-//-------------------------------------------------------------------------
 // ADC_DRIVER
 //  Converts adc_basic_tr into signal-level stimulus for the ADC (dut_if):
 //    - v_ref, v_in (analog inputs, real)
 //    - enable      (digital input)
 //  Inputs are driven on the falling edge of the clock so they are stable
 //  when the DUT samples them on the rising edge.
-//-------------------------------------------------------------------------
 class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   `uvm_component_utils(ADC_DRIVER)
 
@@ -25,9 +23,7 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
     super.new(name, parent);
   endfunction : new
 
-  //---------------------------------------
   // build phase
-  //---------------------------------------
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual dut_if #(NLEVELS))::get(this, "", "vif", vif))
@@ -39,9 +35,6 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
       hold_cycles = NLEVELS + 1;
   endfunction : build_phase
 
-  //---------------------------------------
-  // run phase
-  //---------------------------------------
   virtual task run_phase(uvm_phase phase);
     reset_inputs();
     forever begin
@@ -54,18 +47,14 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
     end
   endtask : run_phase
 
-  //---------------------------------------
   // Default (idle) values on the inputs
-  //---------------------------------------
   virtual task reset_inputs();
     vif.enable <= 1'b0;
     vif.v_in   =  0.0;
     vif.v_ref  =  5.0;
   endtask : reset_inputs
 
-  //---------------------------------------
   // drive - transaction level to signal level
-  //---------------------------------------
   virtual task drive(adc_basic_tr tr);
     @(negedge vif.clk);
     vif.v_ref  =  tr.v_ref;
