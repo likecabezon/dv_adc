@@ -1,3 +1,9 @@
 test_dummy
+test_adc_sanity
 test_principal
+test_adc_senoidal
+test_adc_vref
+test_adc_enable
+test_adc_reset
 test_fuera_rango
+test_adc_delay

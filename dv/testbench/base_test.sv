@@ -36,6 +36,43 @@ class base_test extends uvm_test;
     repeat (n) @(posedge vif.clk);
   endtask
 
+  //--- Tareas auxiliares añadidas en la Práctica 4 ---
+
+  // Espera a que la última tensión aplicada se haya convertido.
+  // Vale con y sin +ADC_DELAY (con retardo, una conversión cada NLEVELS+1 ciclos).
+  // Termina en un flanco de bajada: las salidas del ADC ya son estables.
+  task esperar_conversion();
+    repeat (2 * (NLEVELS + 2)) @(posedge vif.clk);
+    @(negedge vif.clk);
+  endtask
+
+  // visto = 1 si data_ready vale 1 en algún momento de los próximos max_ciclos
+  task ver_dato(output bit visto, input int unsigned max_ciclos = 2 * (NLEVELS + 2));
+    visto = 0;
+    repeat (max_ciclos) begin
+      @(negedge vif.clk);
+      if (vif.data_ready === 1'b1) begin
+        visto = 1;
+        break;
+      end
+    end
+  endtask
+
+  // Reset de n ciclos aplicado desde el test (rst_n activo a nivel bajo).
+  // Termina con el reset todavía activo, en un flanco de bajada, para que el
+  // test pueda comprobar las salidas; luego lo libera soltar_reset().
+  task activar_reset(int unsigned n = 3);
+    @(negedge vif.clk);
+    vif.rst_n <= 1'b0;
+    repeat (n) @(posedge vif.clk);
+    @(negedge vif.clk);
+  endtask
+
+  task soltar_reset();
+    vif.rst_n <= 1'b1;
+    @(posedge vif.clk);
+  endtask
+
   // Resultado final del test
   function void report_phase(uvm_phase phase);
     uvm_report_server srv;

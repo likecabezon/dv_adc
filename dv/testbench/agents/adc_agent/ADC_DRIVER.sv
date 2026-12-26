@@ -9,6 +9,7 @@
 //    - enable      (digital input)
 //  Inputs are driven on the falling edge of the clock so they are stable
 //  when the DUT samples them on the rising edge.
+
 class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   `uvm_component_utils(ADC_DRIVER)
 
@@ -17,6 +18,7 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   // Clock cycles each transaction is held on the inputs.
   // With +ADC_DELAY the model needs nlevels extra cycles to convert,
   // so increase it from the test with uvm_config_db#(int)::set(..., "hold_cycles", N)
+
   int unsigned hold_cycles = 2;
 
   function new(string name, uvm_component parent);
@@ -32,17 +34,18 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
     // With +ADC_DELAY the model starts a conversion every nlevels+1 cycles:
     // hold each value at least that long so every transaction gets converted
     if ($test$plusargs("ADC_DELAY") && hold_cycles < NLEVELS + 1)
-      hold_cycles = NLEVELS + 1;
+      hold_cycles = NLEVELS + 1; // si hay delay, mantiene la tension de entrada durante NLEVELS +1 ciclos
   endfunction : build_phase
 
   virtual task run_phase(uvm_phase phase);
     reset_inputs();
     forever begin
-      seq_item_port.get_next_item(req);
+      seq_item_port.get_next_item(req); // esto va hacia el sequencer
       `uvm_info(get_type_name(),
                 $sformatf("Driving: enable=%0b v_in=%0.3f V v_ref=%0.3f V",
                           req.enable, req.v_in, req.v_ref), UVM_MEDIUM)
-      drive(req);
+      drive(req); // al poner #(adc_basic_tr), el hueco REQ se rellena con adc_basic_tr. La línea REQ req en la clase uvm_driver 
+    // del padre queda como adc_basic_tr req;, y como ADC_DRIVER hereda de esa clase, tiene req sin declararlo
       seq_item_port.item_done();
     end
   endtask : run_phase
@@ -55,11 +58,11 @@ class ADC_DRIVER extends uvm_driver #(adc_basic_tr);
   endtask : reset_inputs
 
   // drive - transaction level to signal level
-  virtual task drive(adc_basic_tr tr);
+  virtual task drive(adc_basic_tr tr); // escribimos en el flanco de bajada (el monitor lee en el flanco de subida)
     @(negedge vif.clk);
     vif.v_ref  =  tr.v_ref;
     vif.v_in   =  tr.v_in;
-    vif.enable <= tr.enable;
+    vif.enable <= tr.enable; 
 
     // Hold the stimulus long enough for the DUT to convert it
     repeat (hold_cycles) @(posedge vif.clk);

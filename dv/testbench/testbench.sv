@@ -12,7 +12,7 @@ import adc_params_pkg::*;
 //  DUT: adc_dms_model, conectado al testbench a través de dut_if.
 module top;
 
-  dut_if #(.nlevels(NLEVELS)) dut_if();
+  dut_if #(.NLEVELS(NLEVELS)) dut_if();
 
 
   // Reloj: periodo 2 ns (especificación)
@@ -27,7 +27,7 @@ module top;
   end
 
   // DUT
-  adc_dms_model #(.nlevels(NLEVELS)) DUT (
+  adc_dms_model #(.NLEVELS(NLEVELS)) DUT (
     .clk       (dut_if.clk),
     .rst_n     (dut_if.rst_n),
     .v_in      (dut_if.v_in),

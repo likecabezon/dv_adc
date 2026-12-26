@@ -11,7 +11,7 @@
 class ADC_SCOREBOARD extends uvm_scoreboard;
   `uvm_component_utils(ADC_SCOREBOARD)
 
-  uvm_analysis_imp #(adc_basic_tr, ADC_SCOREBOARD) imp;
+  uvm_analysis_imp #(adc_basic_tr, ADC_SCOREBOARD) imp; // imp recibe las transacciones del monitor y se las pasa a scoreboard
 
   int unsigned n_ok, n_err, n_skip;
   int unsigned max_print = 20;   // errores que se imprimen uno a uno
@@ -31,7 +31,7 @@ class ADC_SCOREBOARD extends uvm_scoreboard;
   function int unsigned ref_code(real vin, real vref);
     real         x;
     int unsigned code_max;
-    code_max = (1 << NLEVELS) - 1;
+    code_max = (1 << NLEVELS) - 1; // el numero mas grande que cabe en 2**NLEVELS
     x = vin * (2.0**NLEVELS) / vref;
     if (x <= 0.0)      return 0;
     if (x >= code_max) return code_max;

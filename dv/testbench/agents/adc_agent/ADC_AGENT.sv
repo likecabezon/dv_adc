@@ -15,7 +15,8 @@ class ADC_AGENT extends uvm_agent;
 
   ADC_DRIVER                    driver;
   ADC_MONITOR                   monitor;
-  uvm_sequencer #(adc_basic_tr) m_sequencer;
+  uvm_sequencer #(adc_basic_tr) m_sequencer; // especializamos la clase uvm_sequencer con el tipo de nuestra transaccion. 
+                                            // el sequencer basicamente recibe las secuencias, decide el turno y las entrega al driver
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -32,7 +33,12 @@ class ADC_AGENT extends uvm_agent;
 
   function void connect_phase(uvm_phase phase);
     if (get_is_active() == UVM_ACTIVE)
-      driver.seq_item_port.connect(m_sequencer.seq_item_export);
+      driver.seq_item_port.connect(m_sequencer.seq_item_export); 
+    //──┬───   ──────┬──────       ─────┬─────   ───────┬───────
+    //  │            │                  │               └─ su "enchufe hembra": SIRVE transacciones
+    //  │            │                  └─ el sequencer del agente
+    //  │            └─ su "enchufe macho": PIDE transacciones
+    //  └─ el driver del agente
   endfunction : connect_phase
 
 endclass : ADC_AGENT
