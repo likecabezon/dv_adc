@@ -13,6 +13,7 @@
 #    -c: coverage
 #    -r: regression
 #    -a: ADC conversion delay (+ADC_DELAY)
+#    -i: ideal ADC model (adc_dms_model_ideal.sv) to validate the testbench
 #    others: testcase name
 #
 # Examples:
@@ -94,7 +95,7 @@ show_result=1
 provided_seed=0
 coverage=0
 seed=" random "
-while getopts dcras:h option; do
+while getopts dcrais:h option; do
     [ $debug -eq 1 ] && echo "$option err $OPTERR"
     case $option in
         d) # delete/clean
@@ -108,7 +109,7 @@ while getopts dcras:h option; do
             [ $debug -eq 1 ] && echo "option c"
             coverage=1
             command+=" -coverage all -cov_cgsample -covoverwrite "
-            ommand_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
+            command_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
             ;;
         r) # regression
             #compile only (for regressions)
@@ -125,6 +126,10 @@ while getopts dcras:h option; do
         a) # ADC conversion delay
             command+=" +ADC_DELAY "
             command_regr_ini+=" +ADC_DELAY "
+            ;;
+        i) # ideal ADC model
+            command+=" +define+ADC_IDEAL "
+            command_regr_ini+=" +define+ADC_IDEAL "
             ;;
         h) # help
             [ $debug -eq 1 ] && echo "option h"

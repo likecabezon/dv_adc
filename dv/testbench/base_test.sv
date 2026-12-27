@@ -73,6 +73,66 @@ class base_test extends uvm_test;
     @(posedge vif.clk);
   endtask
 
+  //--- Tareas auxiliares añadidas para el vPlan (tests de temporización) ---
+  // Estos tests mueven las entradas directamente desde el test, sin
+  // secuencia, para poder elegir el ciclo exacto. Solo se usan cuando no hay
+  // ninguna secuencia en marcha (el driver está parado en get_next_item y
+  // no toca las señales).
+
+  // Cambia v_in y enable en el flanco de bajada (como el driver)
+  task aplicar(real vin, bit en);
+    @(negedge vif.clk);
+    vif.v_in   =  vin;
+    vif.enable <= en;
+  endtask
+
+  // Latencia que pide la especificación: la conversión dura 1 ciclo
+  // (nlevels con +ADC_DELAY) y data_ready sale en el ciclo siguiente
+  function int unsigned latencia_esperada();
+    return ($test$plusargs("ADC_DELAY") ? NLEVELS : 1) + 1;
+  endfunction
+
+  // Periodo entre resultados con enable = 1 (1 sin retardo, nlevels+1 con)
+  function int unsigned periodo_esperado();
+    return $test$plusargs("ADC_DELAY") ? NLEVELS + 1 : 1;
+  endfunction
+
+  // Flancos de subida hasta que se ve data_ready = 1. Llamar justo después
+  // de activar enable o de soltar el reset (en un flanco de bajada).
+  // ciclos = 0 si no llega en max_ciclos.
+  task medir_latencia(output int unsigned ciclos, input int unsigned max_ciclos = 4 * (NLEVELS + 2));
+    for (int unsigned i = 1; i <= max_ciclos; i++) begin
+      @(negedge vif.clk);
+      if (vif.data_ready === 1'b1) begin
+        ciclos = i;
+        return;
+      end
+    end
+    ciclos = 0;
+  endtask
+
+  // Número de ciclos con data_ready = 1 en los próximos n ciclos
+  // (= número de conversiones: sin retardo hay una por ciclo y con
+  // retardo data_ready es un pulso de 1 ciclo)
+  task contar_datos(int unsigned n, output int unsigned datos);
+    datos = 0;
+    repeat (n) begin
+      @(negedge vif.clk);
+      if (vif.data_ready === 1'b1) datos++;
+    end
+  endtask
+
+  // Para tests que solo tienen sentido en un modo: avisa y devuelve 0
+  // si no se ha lanzado en el modo que necesitan
+  function bit modo_correcto(bit con_retardo);
+    if (($test$plusargs("ADC_DELAY") != 0) != con_retardo) begin
+      `uvm_warning(get_name(), $sformatf("%s necesita %s: no se ejecuta", get_name(),
+                   con_retardo ? "+ADC_DELAY (./compile.sh -a ...)" : "ejecutarse SIN +ADC_DELAY (sin -a)"))
+      return 0;
+    end
+    return 1;
+  endfunction
+
   // Resultado final del test
   function void report_phase(uvm_phase phase);
     uvm_report_server srv;

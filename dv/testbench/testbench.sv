@@ -5,7 +5,13 @@ import uvm_pkg::*;
 import adc_params_pkg::*;
 
 `include "dut_if.sv"
-`include "adc_dms_model.sv"
+// Modelo del ADC: el original (con sus bugs) o, con ./compile.sh -i, uno ideal
+// para validar el testbench. Los dos definen el modulo adc_dms_model.
+`ifdef ADC_IDEAL
+  `include "adc_dms_model_ideal.sv"
+`else
+  `include "adc_dms_model.sv"
+`endif
 `include "lib_test.sv"
 
 //  Verificación a nivel de bloque (block-level) del ADC.
@@ -27,7 +33,7 @@ module top;
   end
 
   // DUT
-  adc_dms_model #(.NLEVELS(NLEVELS)) DUT (
+  adc_dms_model #(.nlevels(NLEVELS)) DUT (   // el parametro del modelo es nlevels (minusculas)
     .clk       (dut_if.clk),
     .rst_n     (dut_if.rst_n),
     .v_in      (dut_if.v_in),

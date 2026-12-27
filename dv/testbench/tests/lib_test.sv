@@ -13,3 +13,13 @@
 `include "test_adc_delay.sv"
 `include "test_adc_enable.sv"
 `include "test_adc_reset.sv"
+
+// vPlan (tests nuevos)
+`include "test_adc_saturacion.sv"
+`include "test_adc_retraso_min.sv"
+`include "test_adc_retraso_max.sv"   // hereda de test_adc_retraso_min
+`include "test_adc_rampa.sv"
+`include "test_adc_random.sv"
+`include "test_adc_continua.sv"
+`include "test_adc_aborto.sv"
+`include "test_adc_reset_mitad.sv"   // hereda de test_adc_aborto

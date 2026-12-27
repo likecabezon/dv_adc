@@ -19,11 +19,10 @@ El modelo no tiene pines de alimentación ni de GND (`v_zero` es un parámetro i
 
 | Dónde | Label | Qué comprueba | vPlan |
 | --- | --- | --- | --- |
-| Interfaz (SVA) | `chk_reset_salidas` | Con `rst_n = 0`, `data_ready = 0` y `adc_q = 0` | CHK-04 |
+| Interfaz (SVA) | `chk_reset_q`, `chk_reset_dr` | Con `rst_n = 0`, `adc_q = 0` y `data_ready = 0` (antes `chk_reset_salidas`) | CHK-04 |
 | Interfaz (SVA) | `chk_dr_no_x` | `data_ready` nunca X/Z fuera de reset | CHK-05 |
 | Interfaz (SVA) | `chk_q_valido` | `data_ready = 1` ⇒ `adc_q` sin X/Z | CHK-05 |
-| Interfaz (SVA) | `chk_dis_sin_delay` | Sin retardo: `!enable` ⇒ `!data_ready` en el ciclo siguiente | CHK-02 |
-| Interfaz (SVA) | `chk_dis_con_delay` | Con retardo: tras nlevels+1 ciclos sin `enable`, no hay `data_ready` | CHK-02 |
+| Interfaz (SVA) | `chk_dis_sin_dr` | `!enable` ⇒ `!data_ready` en el ciclo siguiente, con y sin retardo (sustituye a `chk_dis_sin_delay` y `chk_dis_con_delay`) | CHK-02 |
 | Interfaz (SVA) | `chk_conv_continua` | Sin retardo: con `enable`, `data_ready` se mantiene | CHK-03 |
 | Interfaz (SVA) | `chk_pulso_delay` | Con retardo: `data_ready` dura 1 ciclo | CHK-06 |
 | Interfaz (SVA) | `chk_periodo_delay` | Con retardo: `data_ready` cada nlevels+1 ciclos | CHK-06 |
@@ -67,7 +66,7 @@ Los bugs 1 a 5 ya estaban en `NOTAS_PRACTICA3.md`. El 6 es nuevo.
 
 ### Issue 6: con ADC_DELAY, el reset no se atiende durante una conversión
 - **Descripción:** con `+ADC_DELAY`, el `always @(posedge clk, negedge rst_n)` queda bloqueado en `repeat(nlevels) @(posedge clk)`. Si `rst_n` baja durante esa espera, el reset no se atiende: al terminar la espera el modelo pone `data_ready = 1` y `adc_q` con el reset activo.
-- **Reproducir:** `./compile.sh -a test_adc_reset` → `chk_reset_salidas` (interfaz) y `chk_rst_salidas` (test).
+- **Reproducir:** `./compile.sh -a test_adc_reset` → `chk_reset_dr` (interfaz) y `chk_rst_salidas` (test).
 - **Label:** ADC · bug.
 
 ### Observaciones menores (4, 5 y 7)

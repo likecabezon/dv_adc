@@ -7,3 +7,11 @@ test_adc_enable
 test_adc_reset
 test_fuera_rango
 test_adc_delay
+test_adc_saturacion
+test_adc_retraso_min
+test_adc_retraso_max
+test_adc_rampa
+test_adc_random
+test_adc_continua
+test_adc_aborto
+test_adc_reset_mitad

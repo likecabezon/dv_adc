@@ -1,8 +1,8 @@
 //-------------------------------------------------------------------------
 // test_adc_reset                                         vPlan: TC-06 / F5
 //  Reset con conversiones en marcha.
-//   - Durante el reset: salidas a 0 (chk_rst_salidas, directo; y la SVA
-//     chk_reset_salidas de la interfaz en todos los ciclos de reset)
+//   - Durante el reset: salidas a 0 (chk_rst_salidas, directo; y las SVA
+//     chk_reset_q y chk_reset_dr de la interfaz en todos los ciclos de reset)
 //   - Tras el reset: el ADC vuelve a convertir (chk_rst_recupera)
 //  Se hacen dos resets: uno de 3 ciclos y otro de 1 ciclo.
 //  Con +ADC_DELAY interesa especialmente: el reset llega en mitad de una
