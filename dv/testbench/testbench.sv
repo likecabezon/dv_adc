@@ -5,8 +5,13 @@ import uvm_pkg::*;
 import adc_params_pkg::*;
 
 `include "dut_if.sv"
-`include "adc_dms_model.sv"
 `include "lib_test.sv"
+
+`ifdef ADC_IDEAL
+  `include "adc_dms_model_ideal.sv"
+`else
+  `include "adc_dms_model.sv"
+`endif
 
 //  Verificación a nivel de bloque (block-level) del ADC.
 //  DUT: adc_dms_model, conectado al testbench a través de dut_if.

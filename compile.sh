@@ -94,9 +94,14 @@ show_result=1
 provided_seed=0
 coverage=0
 seed=" random "
-while getopts dcras:h option; do
+while getopts dcrais:h option; do
     [ $debug -eq 1 ] && echo "$option err $OPTERR"
     case $option in
+        i) # modelo ideal del ADC
+            command+=" +define+ADC_IDEAL "
+            command_regr_ini+=" +define+ADC_IDEAL "
+            ;;
+       
         d) # delete/clean
             [ $debug -eq 1 ] && echo "option d"
             echo "** Deleting temporal files **"
