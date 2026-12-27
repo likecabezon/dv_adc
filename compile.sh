@@ -28,12 +28,15 @@ function regression () {
   ###TODO for, read testcase names from file?
   echo "  ** Testcases run phase **"
   res=()
+  n_run=0
   while read -r regr_file_line 
   do
+    n_run=$((n_run+1))
     command_regr=$command_regr_ini
     # Read the regression file line by line and run a simulation
     echo "  -- $regr_file_line --"
-    [ $coverage -eq 1 ] && command_regr+="-covtest $regr_file_line "
+    [ $coverage -eq 1 ] && command_regr+="-covtest ${regr_file_line}_${n_run} "
+    
     command_regr+="-R +UVM_TESTNAME=$regr_file_line "
     eval $command_regr
 
